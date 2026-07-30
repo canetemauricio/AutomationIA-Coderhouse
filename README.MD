@@ -123,7 +123,7 @@ Por último, un workflow independiente monitorea todos los errores del sistema y
 
 **Archivo**
 
-`Workflows/01_ingreso_rag_hitl_native.json`
+📂 [01_ingreso_rag_hitl_native.json](Workflows/01_ingreso_rag_hitl_native.json)
 
 Funciones:
 
@@ -141,7 +141,7 @@ Funciones:
 
 **Archivo**
 
-`Workflows/02_envio_aprobados_native.json`
+📂 [02_envio_aprobados_native.json](Workflows/02_envio_aprobados_native.json)
 
 Funciones:
 
@@ -156,7 +156,7 @@ Funciones:
 
 **Archivo**
 
-`Workflows/03_manejador_errores_native.json`
+📂 [03_manejador_errores_native.json](Workflows/03_manejador_errores_native.json)
 
 Funciones:
 
@@ -178,13 +178,13 @@ Tablas implementadas:
 
 Archivos CSV incluidos:
 
-- `Airtable/airtable_solicitudes.csv`
-- `Airtable/airtable_base_conocimiento.csv`
-- `Airtable/airtable_errores.csv`
+- 📄 [airtable_solicitudes.csv](Airtable/airtable_solicitudes.csv)
+- 📄 [airtable_base_conocimiento.csv](Airtable/airtable_base_conocimiento.csv)
+- 📄 [airtable_errores.csv](Airtable/airtable_errores.csv)
 
 📄 Documentación completa:
 
-**Docs/02_Manual_Operativo_de_Datos.pdf**
+**📄 [Manual Operativo de Datos](Docs/02_Manual_Operativo_de_Datos.pdf)**
 
 # Inteligencia Artificial
 
