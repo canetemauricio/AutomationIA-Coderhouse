@@ -202,7 +202,7 @@ Funciones implementadas:
 
 📄 Justificación técnica y económica:
 
-**Docs/03_Matriz_de_Costos_y_Decision_de_Modelos.pdf**
+➡️ [03_Matriz_de_Costos_y_Decision_de_Modelos.pdf](Docs/03_Matriz_de_Costos_y_Decision_de_Modelos.pdf)
 
 
 # Human in the Loop
@@ -231,7 +231,11 @@ La solución implementa:
 
 📄 Documentación:
 
-**Docs/04_Seguridad_y_Resiliencia.pdf**
+➡️ [04_Seguridad_y_Resiliencia.pdf](Docs/04_Seguridad_y_Resiliencia.pdf)
+
+📄 **Informe Final del Proyecto**
+
+➡️ [05_Informe_Final_AutomationIA_4toDeseo.pdf](Docs/05_Informe_Final_AutomationIA_4toDeseo.pdf)
 
 
 ---
@@ -249,15 +253,8 @@ El proyecto incorpora un Dashboard desarrollado en Airtable para visualizar:
 - Clasificaciones realizadas por IA
 
 ## Dashboard público
+🔗 [Abrir Dashboard de Airtable](https://airtable.com/appztDBmpzxtBkelb/shrgc1F3Bi30BReSd)
 
-🔗 **https://airtable.com/appztDBmpzxtBkelb/shrgc1F3Bi30BReSd**
-
-
-
-📷 Capturas incluidas:
-
-- screenshots/Dashboard_1.PNG
-- screenshots/Dashboard_2.PNG
 
 ---
 
@@ -273,9 +270,9 @@ Se validaron los siguientes escenarios:
 - Envío de correo.
 - Registro automático de errores.
 
-Las evidencias se encuentran en la carpeta:
+Las evidencias se encuentran en la carpeta screenshots:
 
-`screenshots/`
+📁 [Ver todas las capturas](screenshots/)
 
 ---
 
@@ -283,11 +280,11 @@ Las evidencias se encuentran en la carpeta:
 
 | Documento | Archivo |
 |-----------|----------|
-| Arquitectura | Docs/01_Diagrama_Arquitectura_Sistema.pdf |
-| Manual Operativo | Docs/02_Manual_Operativo_de_Datos.pdf |
-| Matriz de Costos | Docs/03_Matriz_de_Costos_y_Decision_de_Modelos.pdf |
-| Seguridad y Resiliencia | Docs/04_Seguridad_y_Resiliencia.pdf |
-| Informe Final | Docs/05_Informe_Final_AutomationIA_4toDeseo.pdf |
+| Arquitectura | [01_Diagrama_Arquitectura_Sistema.pdf](Docs/01_Diagrama_Arquitectura_Sistema.pdf) |
+| Manual Operativo | [02_Manual_Operativo_de_Datos.pdf](Docs/02_Manual_Operativo_de_Datos.pdf) |
+| Matriz de Costos | [03_Matriz_de_Costos_y_Decision_de_Modelos.pdf](Docs/03_Matriz_de_Costos_y_Decision_de_Modelos.pdf) |
+| Seguridad y Resiliencia | [04_Seguridad_y_Resiliencia.pdf](Docs/04_Seguridad_y_Resiliencia.pdf) |
+| Informe Final | [05_Informe_Final_AutomationIA_4toDeseo.pdf](Docs/05_Informe_Final_AutomationIA_4toDeseo.pdf) |
 
 
 
@@ -297,15 +294,8 @@ Las evidencias se encuentran en la carpeta:
 
 🎥 Video del funcionamiento completo del proyecto
 
-🔗 **https://drive.google.com/file/d/1uAdJdiiMeBQny1m8VNhUimYHB5xvXvlg/view?usp=sharing**
+🎥 [Ver demostración del proyecto](https://drive.google.com/file/d/1uAdJdiiMeBQny1m8VNhUimYHB5xvXvlg/view?usp=sharing)
 
-Puede ser:
-
-- YouTube
-- Google Drive
-- OneDrive
-
----
 
 # Consideraciones
 
