@@ -1,27 +1,67 @@
+
 # 4to Deseo – Ecosistema de Automatización IA
 
-## 📌 Descripción
+![n8n](https://img.shields.io/badge/n8n-Automation-orange)
+![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o--mini-green)
+![Airtable](https://img.shields.io/badge/Airtable-Database-yellow)
+![Gmail](https://img.shields.io/badge/Gmail-Notifications-red)
 
-Este proyecto corresponde a la **Entrega Final del curso Automation IA - Coderhouse**.
+Proyecto desarrollado para la **Entrega Final del curso Automation IA – Coderhouse**.
 
-Se desarrolló un ecosistema de automatización utilizando **n8n**, **Airtable**, **OpenAI** y **Gmail** para gestionar de forma inteligente las solicitudes de colaboración de la ONG ficticia **4to Deseo**.
-
-El sistema recibe solicitudes mediante un Webhook, analiza el contenido utilizando Inteligencia Artificial, consulta una base de conocimiento (RAG), genera una recomendación y un borrador de respuesta, solicita aprobación humana antes del envío y registra cualquier error ocurrido durante el proceso.
+El objetivo del proyecto es automatizar el proceso de recepción, clasificación y respuesta de solicitudes para la ONG ficticia **4to Deseo**, utilizando Inteligencia Artificial, una base de conocimiento (RAG), revisión humana (*Human in the Loop*) y notificaciones automáticas.
 
 ---
 
-# 🎯 Objetivos
+# Índice
+
+- Descripción
+- Arquitectura
+- Tecnologías
+- Workflows
+- Base de datos
+- Inteligencia Artificial
+- Human in the Loop
+- Seguridad y resiliencia
+- Dashboard
+- Casos de prueba
+- Documentación
+- Video demostrativo
+- Autor
+
+---
+
+# Descripción
+
+El sistema recibe solicitudes mediante un **Webhook** de n8n.
+
+Cada solicitud es validada y almacenada en Airtable.
+
+Posteriormente se consulta una **Base de Conocimiento (RAG)** y se envía toda la información a **OpenAI GPT-4o mini**, que genera:
+
+- Clasificación de la solicitud.
+- Prioridad.
+- Resumen.
+- Recomendación.
+- Borrador del correo de respuesta.
+
+Antes de enviar cualquier comunicación al solicitante, un responsable revisa y aprueba manualmente la propuesta mediante un mecanismo de **Human in the Loop (HITL)**.
+
+Por último, un workflow independiente monitorea todos los errores del sistema y genera registros de auditoría junto con una notificación automática.
+
+---
+
+# Objetivos
 
 - Automatizar la recepción de solicitudes.
-- Clasificar automáticamente cada solicitud mediante IA.
-- Generar un borrador de respuesta personalizado.
-- Implementar Human in the Loop antes del contacto con el solicitante.
-- Registrar todos los errores del sistema.
+- Clasificar solicitudes mediante IA.
+- Generar respuestas personalizadas.
+- Implementar Human in the Loop.
+- Registrar errores automáticamente.
 - Mantener trazabilidad completa mediante Airtable.
 
 ---
 
-# 🏗 Arquitectura General
+# Arquitectura General
 
 ```
                 Usuario
@@ -31,7 +71,6 @@ El sistema recibe solicitudes mediante un Webhook, analiza el contenido utilizan
                     │
                     ▼
           Validación de datos
-             │             │
              │             │
              ▼             ▼
      Datos completos   Datos incompletos
@@ -43,121 +82,93 @@ El sistema recibe solicitudes mediante un Webhook, analiza el contenido utilizan
  Base de Conocimiento (RAG)
              │
              ▼
-          OpenAI GPT
+       OpenAI GPT-4o mini
              │
              ▼
  Clasificación + Recomendación
              │
              ▼
-     Aprobación Humana
+     Human in the Loop
              │
              ▼
  Workflow de Envío
              │
              ▼
-        Gmail al Cliente
+      Gmail al solicitante
 
                 ▲
                 │
-      Workflow Global de Errores
+ Workflow Global de Errores
 ```
 
-El diagrama completo se encuentra en:
+📄 **Diagrama completo**
 
-**docs/01_arquitectura.pdf**
+➡️ **Docs/01_Diagrama_Arquitectura_Sistema.pdf**
 
 ---
 
-# ⚙ Tecnologías utilizadas
+# Tecnologías utilizadas
 
 - n8n Cloud
 - Airtable
-- OpenAI API
+- OpenAI API (GPT-4o mini)
 - Gmail API
 - GitHub
 
 ---
 
-# 📂 Estructura del repositorio
+# Workflows
 
-```
-docs/
-```
+## Workflow 1 – Ingreso, RAG y Human in the Loop
 
-Documentación del proyecto.
+**Archivo**
 
-```
-workflows/
-```
+`Workflows/01_ingreso_rag_hitl_native.json`
 
-Workflows exportados desde n8n.
+Funciones:
 
-```
-airtable/
-```
-
-Archivos CSV con la estructura de la base de datos.
-
-```
-screenshots/
-```
-
-Capturas de evidencia del funcionamiento.
-
-```
-video/
-```
-
-Enlace al video demostrativo.
-
----
-
-# 🔄 Workflows
-
-## Workflow 1
-
-**01_ingreso_rag_hitl_native.json**
-
-Responsabilidades:
-
-- Recepción de solicitudes
+- Recepción mediante Webhook
 - Validación
 - Registro en Airtable
-- Consulta RAG
+- Consulta de Base de Conocimiento (RAG)
 - Clasificación mediante IA
 - Generación del borrador
 - Solicitud de aprobación
 
 ---
 
-## Workflow 2
+## Workflow 2 – Envío de solicitudes aprobadas
 
-**02_envio_aprobados_native.json**
+**Archivo**
 
-Responsabilidades:
+`Workflows/02_envio_aprobados_native.json`
+
+Funciones:
 
 - Detectar solicitudes aprobadas
-- Enviar correo al solicitante
-- Actualizar estado
+- Enviar correo mediante Gmail
+- Actualizar Airtable
 - Registrar fecha de envío
 
 ---
 
-## Workflow 3
+## Workflow 3 – Manejo global de errores
 
-**03_manejador_errores_native.json**
+**Archivo**
 
-Responsabilidades:
+`Workflows/03_manejador_errores_native.json`
 
-- Capturar errores globales
-- Registrar errores en Airtable
-- Enviar alertas por correo electrónico
+Funciones:
+
+- Capturar errores mediante Error Trigger
+- Registrar incidentes en Airtable
+- Notificar al administrador
 
 ---
 
-# 🗃 Base de Datos
+# Base de Datos
 
-El sistema utiliza Airtable como base de datos principal.
+La solución utiliza Airtable como almacenamiento principal.
 
 Tablas implementadas:
 
@@ -165,126 +176,151 @@ Tablas implementadas:
 - Base de Conocimiento
 - Errores
 
-Documentación completa:
+Archivos CSV incluidos:
 
-**docs/02_manual_operativo_datos.pdf**
+- `Airtable/airtable_solicitudes.csv`
+- `Airtable/airtable_base_conocimiento.csv`
+- `Airtable/airtable_errores.csv`
 
----
+📄 Documentación completa:
 
-# 🤖 Inteligencia Artificial
+**Docs/02_Manual_Operativo_de_Datos.pdf**
+
+# Inteligencia Artificial
 
 Modelo utilizado:
 
 **OpenAI GPT-4o mini**
 
-Funciones:
+Funciones implementadas:
 
 - Clasificación automática
 - Priorización
+- Generación de resumen
 - Recomendación
-- Generación del borrador de respuesta
+- Borrador del correo
 
-Justificación técnica y económica:
+📄 Justificación técnica y económica:
 
-**docs/03_matriz_costos.pdf**
+**Docs/03_Matriz_de_Costos_y_Decision_de_Modelos.pdf**
+
+
+# Human in the Loop
+
+Antes del envío al solicitante:
+
+1. La IA genera una propuesta.
+2. Se notifica al responsable.
+3. El responsable revisa la respuesta.
+4. Solo después de la aprobación se ejecuta el Workflow 2.
+
+Esto garantiza el control humano sobre todas las comunicaciones generadas mediante IA.
 
 ---
 
-# 👤 Human in the Loop
+# Seguridad y Resiliencia
 
-Antes de contactar al solicitante:
-
-1. La IA genera una recomendación.
-2. Se envía un correo al responsable.
-3. El responsable revisa la información.
-4. Solo tras la aprobación se ejecuta el Workflow 2.
-
----
-
-# 🛡 Seguridad y Resiliencia
-
-El proyecto implementa:
+La solución implementa:
 
 - Gestión segura de credenciales mediante n8n Credentials.
 - Validación de datos de entrada.
-- Prevención de envíos automáticos sin aprobación.
-- Workflow global de errores.
+- Human in the Loop.
 - Registro persistente de errores.
-- Minimización de datos enviados a la IA.
+- Workflow global de errores.
+- Minimización de datos enviados al modelo.
 
-Más información:
+📄 Documentación:
 
-**docs/04_seguridad_resiliencia.pdf**
+**Docs/04_Seguridad_y_Resiliencia.pdf**
+
 
 ---
 
-# 📊 Dashboard
+# Dashboard
 
-Se creó un Dashboard público en Airtable para visualizar:
+El proyecto incorpora un Dashboard desarrollado en Airtable para visualizar:
 
 - Solicitudes recibidas
 - Pendientes
 - Aprobadas
 - Enviadas
 - Errores
-- Tasa de errores
+- Prioridades
+- Clasificaciones realizadas por IA
 
-Enlace:
+## Dashboard público
 
-**(Agregar Shared View de Airtable)**
+🔗 **https://airtable.com/appztDBmpzxtBkelb/shrgc1F3Bi30BReSd**
 
-Documentación:
 
-**docs/05_dashboard_control.pdf**
 
----
+📷 Capturas incluidas:
 
-# 🧪 Casos de prueba realizados
-
-Se ejecutaron pruebas para validar:
-
-- Solicitud completa
-- Solicitud incompleta
-- Error de Airtable
-- Error del modelo IA
-- Human in the Loop
-- Envío final
-- Registro automático de errores
-
-Las evidencias se encuentran en:
-
-```
-screenshots/
-```
+- screenshots/Dashboard 1.PNG
+- screenshots/Dashboard 2.PNG
 
 ---
 
-# 🎥 Video demostrativo
+# Casos de prueba
 
-Video (3 minutos):
+Se validaron los siguientes escenarios:
 
-**(Agregar enlace)**
+- Solicitud completa.
+- Solicitud con datos faltantes.
+- Consulta a la Base de Conocimiento.
+- Clasificación mediante IA.
+- Human in the Loop.
+- Envío de correo.
+- Registro automático de errores.
 
----
+Las evidencias se encuentran en la carpeta:
 
-# 📁 Archivos incluidos
-
-- Documentación PDF
-- Workflows n8n (.json)
-- Esquema Airtable
-- Capturas de evidencia
-- Dashboard
-- Video
-- README
+`screenshots/`
 
 ---
 
-# 👨‍💻 Autor
+# Documentación
+
+| Documento | Archivo |
+|-----------|----------|
+| Arquitectura | Docs/01_Diagrama_Arquitectura_Sistema.pdf |
+| Manual Operativo | Docs/02_Manual_Operativo_de_Datos.pdf |
+| Matriz de Costos | Docs/03_Matriz_de_Costos_y_Decision_de_Modelos.pdf |
+| Seguridad y Resiliencia | Docs/04_Seguridad_y_Resiliencia.pdf |
+| Informe Final | Docs/05_Informe_Final_AutomationIA_4toDeseo.pdf |
+
+
+
+---
+
+# Video demostrativo
+
+🎥 Video del funcionamiento completo del proyecto
+
+🔗 **https://drive.google.com/file/d/1uAdJdiiMeBQny1m8VNhUimYHB5xvXvlg/view?usp=sharing**
+
+Puede ser:
+
+- YouTube
+- Google Drive
+- OneDrive
+
+---
+
+# Consideraciones
+
+- Todas las direcciones de correo utilizadas durante las pruebas son ficticias.
+- El sistema fue desarrollado con fines académicos.
+- El Dashboard público no expone datos personales sensibles.
+
+---
+
+# Autor
 
 **Mauricio Cañete**
 
 Entrega Final
 
-Automation IA – Coderhouse
+**Automation IA – Coderhouse**
 
 2026
