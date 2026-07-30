@@ -103,7 +103,7 @@ Por último, un workflow independiente monitorea todos los errores del sistema y
 
 📄 **Diagrama completo**
 
-➡️ **Docs/01_Diagrama_Arquitectura_Sistema.pdf**
+➡️ **📄 [Diagrama de Arquitectura](Docs/01_Diagrama_Arquitectura_Sistema.pdf)**
 
 ---
 
