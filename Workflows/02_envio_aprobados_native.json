@@ -1,0 +1,282 @@
+{
+  "name": "02_envio_aprobados_native",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "fad61464-334d-4378-8eaa-37feda0a3910",
+      "name": "Cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -720,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appztDBmpzxtBkelb",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "Solicitudes",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "541145c0-222b-4712-8759-8d25ff78a151",
+      "name": "Airtable - Buscar aprobados",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -480,
+        80
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "9WSdjgcfDhWJQBb4",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "9ba22c9d-7ec5-4a2c-847d-6177e7fafd37",
+              "leftValue": "={{ $json.fields?.Aprobado ?? $json.Aprobado }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b5222235-5215-4da7-8e7d-e29ec5b1bd07",
+              "leftValue": "={{ $json.fields?.['Correo Enviado'] ?? $json['Correo Enviado'] }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "106fb770-3aa9-4ffa-bed4-ab54b86511cb",
+      "name": "IF - Aprobado y no enviado",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.fields?.Email ?? $json.Email }}",
+        "subject": "=Tu 4to deseo | {{ $json.fields?.['ID Solicitud'] ?? $json['ID Solicitud'] }}",
+        "message": "={{ $json.fields?.['Borrador Email'] ?? $json['Borrador Email'] }}",
+        "options": {}
+      },
+      "id": "f76415c4-b527-49e2-9c9e-8bbb5382ba04",
+      "name": "Gmail - Enviar respuesta final",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "704e9104-4fae-4308-b2cf-6fecc66224a4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ihgMYOopnI8wccoV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "17f615d6-6888-4e43-94f5-49c66c814e63",
+              "name": "id",
+              "value": "={{ $('IF - Aprobado y no enviado').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "512c79d3-c799-4028-bdb8-71338820bc42",
+              "name": "Estado",
+              "value": "Enviado",
+              "type": "string"
+            },
+            {
+              "id": "e4941a18-fb79-463c-8250-fefa80d6a241",
+              "name": "Correo Enviado",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "5c02283e-0a8a-491f-ae6f-347b926e8526",
+              "name": "Fecha Envío",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "d63cf4dd-878b-48cc-8ba2-acf12fd36754",
+              "name": "Gmail Message ID",
+              "value": "={{ $json.id || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d5a5e96a-d8f1-42bf-a6d5-944af70d5b89",
+      "name": "Preparar marca de envío",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appztDBmpzxtBkelb",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "Solicitudes",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "40f2a836-60a6-4d5c-9064-97423dc3b4d5",
+      "name": "Airtable - Marcar enviado",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "9WSdjgcfDhWJQBb4",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cada 5 minutos": {
+      "main": [
+        [
+          {
+            "node": "Airtable - Buscar aprobados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable - Buscar aprobados": {
+      "main": [
+        [
+          {
+            "node": "IF - Aprobado y no enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Aprobado y no enviado": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Enviar respuesta final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - Enviar respuesta final": {
+      "main": [
+        [
+          {
+            "node": "Preparar marca de envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar marca de envío": {
+      "main": [
+        [
+          {
+            "node": "Airtable - Marcar enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "IxHrF8JyfVxPejgO",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "e28ecaf7-03da-4312-9d19-5c210a3de039",
+  "meta": {
+    "instanceId": "28c39579e94cbf0e0be38d075b99da7605092e5d2fb634f421a607e5f20dc6d9"
+  },
+  "nodeGroups": [],
+  "id": "IVK4WLmW5Yxcqt23",
+  "tags": []
+}

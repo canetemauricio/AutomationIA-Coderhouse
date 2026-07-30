@@ -1,0 +1,273 @@
+{
+  "name": "03_manejador_errores_native",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "3f81c6fe-8070-4ffb-acc0-4217db43a88e",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "10bbf4eb-90f9-407c-b8bf-cea109837e34",
+              "name": "ID Ejecución",
+              "value": "={{ $json.execution?.id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a066c9c9-a6a6-4148-90d9-2004d1912a80",
+              "name": "Workflow",
+              "value": "={{ $json.workflow?.name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "484392b8-7d8f-42c0-be89-e83b68a3ab89",
+              "name": "Nodo",
+              "value": "={{ $json.execution?.lastNodeExecuted || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "1cd0f465-1859-4c3c-afaa-a6c69bb26204",
+              "name": "Mensaje",
+              "value": "={{ $json.execution?.error?.message || 'Error no especificado' }}",
+              "type": "string"
+            },
+            {
+              "id": "b0a00af0-8bfa-430d-94df-bba2a9f6f6ea",
+              "name": "Fecha",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "0e94dfc2-c217-445f-bcc2-aeed07761646",
+              "name": "Estado",
+              "value": "Pendiente",
+              "type": "string"
+            },
+            {
+              "id": "5c0838c0-d930-4cd5-ab9b-61eb873baa73",
+              "name": "emailAprobador",
+              "value": "canetemauricioez@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c193bb04-3558-4346-8f0b-55ed6082a042",
+      "name": "Preparar registro de error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1664,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Preparar registro de error').first().json.emailAprobador }}",
+        "subject": "=Error n8n | {{ $('Preparar registro de error').first().json.Workflow }}",
+        "message": "=<p>Se registró un error en el sistema de 4to Deseo.</p><p><b>Nodo:</b> {{ $('Preparar registro de error').first().json.Nodo }}</p><p><b>Mensaje:</b> {{ $('Preparar registro de error').first().json.Mensaje }}</p>",
+        "options": {}
+      },
+      "id": "b04cb092-bce8-479d-a078-f4e5f8a757e7",
+      "name": "Gmail - Alertar error",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2144,
+        240
+      ],
+      "webhookId": "9a82f579-0c16-49e9-b6e3-792eee7c4e4c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ihgMYOopnI8wccoV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appztDBmpzxtBkelb",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblIO2xY1M98CLloi",
+          "mode": "list",
+          "cachedResultName": "Errores",
+          "cachedResultUrl": "https://airtable.com/appztDBmpzxtBkelb/tblIO2xY1M98CLloi"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "﻿ID Ejecución": "={{ $json[\"ID Ejecución\"] }}",
+            "Workflow": "={{ $json.Workflow }}",
+            "Nodo": "={{ $json.Nodo }}",
+            "Mensaje": "={{ $json.Mensaje }}",
+            "Fecha": "={{ $json.Fecha }}",
+            "Estado": "={{ $json.Estado }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "﻿ID Ejecución",
+              "displayName": "﻿ID Ejecución",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Workflow",
+              "displayName": "Workflow",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Nodo",
+              "displayName": "Nodo",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Mensaje",
+              "displayName": "Mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Observaciones",
+              "displayName": "Observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        240
+      ],
+      "id": "166260b9-0d09-4539-871e-bb0bf733e43b",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "9WSdjgcfDhWJQBb4",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Preparar registro de error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar registro de error": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Alertar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "78213561-0cce-4d51-ba3a-2463e650e7ae",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28c39579e94cbf0e0be38d075b99da7605092e5d2fb634f421a607e5f20dc6d9"
+  },
+  "nodeGroups": [],
+  "id": "IxHrF8JyfVxPejgO",
+  "tags": []
+}

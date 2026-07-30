@@ -1,0 +1,782 @@
+{
+  "name": "01_ingreso_rag_hitl_native",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "4todeseo-solicitud-v2",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "07db4d10-1488-4f58-9d17-a5b647e30f79",
+      "name": "Webhook - Nueva solicitud",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        144
+      ],
+      "webhookId": "4todeseo-solicitud-v2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $json.body ?? $json;\nconst txt = (v) => typeof v === 'string' ? v.trim() : (v ?? '');\nconst email = txt(src.email).toLowerCase();\nconst consentimiento = src.consentimiento === true || src.consentimiento === 'true' || src.consentimiento === 1;\nconst faltantes = [];\nif (!txt(src.nombre)) faltantes.push('nombre');\nif (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) faltantes.push('email válido');\nif (!txt(src.ciudad)) faltantes.push('ciudad');\nif (!txt(src.fecha_cumpleanios)) faltantes.push('fecha de cumpleaños');\nif (!txt(src.mensaje)) faltantes.push('idea o mensaje');\nif (!consentimiento) faltantes.push('consentimiento');\nreturn [{json:{\n 'ID Solicitud':`SOL-${Date.now()}`,'Nombre':txt(src.nombre),'Email':email,'Teléfono':txt(src.telefono),\n 'Ciudad':txt(src.ciudad),'Fecha Cumpleaños':txt(src.fecha_cumpleanios),'Tipo Donación':txt(src.tipo_donacion),\n 'Mensaje':txt(src.mensaje),'Consentimiento':consentimiento,'Fecha Ingreso':new Date().toISOString(),\n 'Datos Faltantes':faltantes.join(', '),datosCompletos:faltantes.length===0,\n emailAprobador:'canetemauricioez@gmail.com',\nurlRevision: 'https://airtable.com/appztDBmpzxtBkelb/shrP0ZunFI27ifWKb'\n}}];"
+      },
+      "id": "3e9d58c5-25c8-4b67-8761-a3a81f1af1f9",
+      "name": "Normalizar y validar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "53a2ac44-62ac-498f-95d1-de3f98cfeae1",
+              "leftValue": "={{ $json.datosCompletos }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "99fc5325-96bb-4493-82e6-a193694a5326",
+      "name": "IF - Datos completos",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6a579a4-eea5-4c9c-86fa-35e78a24303e",
+              "name": "ID Solicitud",
+              "value": "={{ $json['ID Solicitud'] }}",
+              "type": "string"
+            },
+            {
+              "id": "971d72b0-5ac0-4a22-baf1-e65ea0c63bd7",
+              "name": "Nombre",
+              "value": "={{ $json.Nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "34a618c1-b0e0-4ce8-9c71-688765d064e0",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "3ba15deb-88ca-4cbc-a6fd-98aec21b08f2",
+              "name": "Teléfono",
+              "value": "={{ $json['Teléfono'] }}",
+              "type": "string"
+            },
+            {
+              "id": "8b0b7e06-d93d-4a41-8ce4-ac92e3b35d74",
+              "name": "Ciudad",
+              "value": "={{ $json.Ciudad }}",
+              "type": "string"
+            },
+            {
+              "id": "26192b94-aff7-434e-9f52-1b9eaed52819",
+              "name": "Fecha Cumpleaños",
+              "value": "={{ $json['Fecha Cumpleaños'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7673a406-888a-4f73-83f2-ab8f88b1b9af",
+              "name": "Tipo Donación",
+              "value": "={{ $json['Tipo Donación'] }}",
+              "type": "string"
+            },
+            {
+              "id": "e3fba094-714f-4fd0-a9cb-a19d3c94c264",
+              "name": "Mensaje",
+              "value": "={{ $json.Mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "20595a86-d008-4bbf-a59f-16422d35e711",
+              "name": "Consentimiento",
+              "value": "={{ $json.Consentimiento }}",
+              "type": "boolean"
+            },
+            {
+              "id": "c534ec15-9636-4900-994c-f2f105da53ba",
+              "name": "Estado",
+              "value": "Procesando IA",
+              "type": "string"
+            },
+            {
+              "id": "dd8ec796-876f-4050-b8ac-8e83ddea7f28",
+              "name": "Fecha Ingreso",
+              "value": "={{ $json['Fecha Ingreso'] }}",
+              "type": "string"
+            },
+            {
+              "id": "88a88214-1302-4b4e-8713-f181d918f1cc",
+              "name": "Aprobado",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "1be68451-c46c-488b-9211-c8392e0099a5",
+              "name": "Correo Enviado",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2fe3b0a3-84a7-4920-82bb-b5facc05f7db",
+      "name": "Preparar solicitud completa",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appztDBmpzxtBkelb",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "Solicitudes",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8ee1c6ae-b475-4ede-b102-f49b394b4b8e",
+      "name": "Airtable - Crear solicitud",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "9WSdjgcfDhWJQBb4",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appztDBmpzxtBkelb",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "Base de Conocimiento",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "3d8641ae-9322-412f-a294-925f7794efd0",
+      "name": "Airtable - Leer conocimiento",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "9WSdjgcfDhWJQBb4",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const solicitud = $('Normalizar y validar').first().json;\nconst registros = $input.all().map(item => item.json);\n\nconst contexto = registros\n  .map((registro) => {\n    const f = registro.fields ?? registro;\n\n    return [\n      `CATEGORÍA: ${f['Categoría'] ?? ''}`,\n      `PREGUNTA: ${f['Pregunta'] ?? ''}`,\n      `RESPUESTA: ${f['Respuesta'] ?? ''}`,\n      `KEYWORDS: ${f['Keywords'] ?? ''}`,\n    ].join('\\n');\n  })\n  .join('\\n\\n---\\n\\n');\n\nconst solicitudCreada = $('Airtable - Crear solicitud').first().json;\n\nreturn [\n  {\n    json: {\n      solicitud,\n      recordId: solicitudCreada.id,\n      contexto,\n    },\n  },\n];"
+      },
+      "id": "6e2f209f-1e6a-4efb-91f7-d21cefffe787",
+      "name": "Construir contexto RAG",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analizá la siguiente solicitud de 4to Deseo.\n\nSOLICITUD:\n{{ JSON.stringify($json.solicitud) }}\n\nBASE DE CONOCIMIENTO VALIDADA:\n{{ $json.contexto }}\n\nRespondé EXCLUSIVAMENTE con JSON válido, sin markdown:\n{\n  \"categoria\": \"LISTA_PARA_CONTACTO|FALTA_INFORMACION|REVISION_HUMANA|FUERA_DE_ALCANCE\",\n  \"prioridad\": \"BAJA|MEDIA|ALTA\",\n  \"requiere_revision\": true,\n  \"resumen\": \"máximo 3 oraciones\",\n  \"recomendacion\": \"acción interna sugerida\",\n  \"respuesta_email\": \"correo listo para enviar, en español rioplatense, cálido y claro\"\n}\nNo inventes organizaciones, fechas, disponibilidad logística ni condiciones. 4to Deseo no recibe dinero directamente. La logística fuera de Buenos Aires requiere revisión humana.",
+        "batching": {}
+      },
+      "id": "4f5cddcd-343e-434d-ac3c-a4d150f53c0b",
+      "name": "IA - Clasificar y redactar",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "7b3dfbff-6c91-4e14-a759-c953620343a8",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        224
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "cnLjPsloJrvmz6dm",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw=$json.text??$json.output??'';\nconst clean=String(raw).replace(/^```json\\s*/i,'').replace(/```$/,'').trim();\nlet p; try{p=JSON.parse(clean);}catch(e){throw new Error(`La IA no devolvió JSON válido: ${e.message}. Respuesta: ${raw}`)}\nreturn [{json:{recordId:$('Construir contexto RAG').first().json.recordId,categoria:p.categoria,prioridad:p.prioridad,resumen:p.resumen,recomendacion:p.recomendacion,respuesta_email:p.respuesta_email}}];"
+      },
+      "id": "bc6687f3-88a1-4932-b093-b89ed881ef37",
+      "name": "Parsear JSON de IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5d1a9dd-26ce-4ce1-ac74-54c432f7e3d9",
+              "name": "id",
+              "value": "={{ $json.recordId }}",
+              "type": "string"
+            },
+            {
+              "id": "c51ee61e-b8fe-4602-8c38-c95d839f3536",
+              "name": "Clasificación IA",
+              "value": "={{ $json.categoria }}",
+              "type": "string"
+            },
+            {
+              "id": "21143a69-9e8b-4e18-b16e-9b587748755e",
+              "name": "Prioridad",
+              "value": "={{ $json.prioridad }}",
+              "type": "string"
+            },
+            {
+              "id": "8641b9fd-1bea-4ad0-8a24-de45430cbd2c",
+              "name": "Resumen IA",
+              "value": "={{ $json.resumen }}",
+              "type": "string"
+            },
+            {
+              "id": "792559bf-212e-4a34-b82b-fb1428fcfbb4",
+              "name": "Recomendación IA",
+              "value": "={{ $json.recomendacion }}",
+              "type": "string"
+            },
+            {
+              "id": "76040794-da10-4568-b45d-b3e68b5d1328",
+              "name": "Borrador Email",
+              "value": "={{ $json.respuesta_email }}",
+              "type": "string"
+            },
+            {
+              "id": "334e6dc1-45cb-4de9-9f6e-36af9d992734",
+              "name": "Estado",
+              "value": "Pendiente de aprobación",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "67824afd-2eeb-4a92-b211-8ee974d45119",
+      "name": "Preparar actualización IA",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "appztDBmpzxtBkelb",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "Solicitudes",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "32ffb482-ca79-4b21-b86b-11f09ac4ee44",
+      "name": "Airtable - Guardar análisis",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1680,
+        0
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "9WSdjgcfDhWJQBb4",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Normalizar y validar').first().json.emailAprobador }}",
+        "subject": "=Revisión 4to Deseo | {{ $('Normalizar y validar').first().json['ID Solicitud'] }}",
+        "message": "=<h2>Solicitud pendiente de aprobación</h2><p><b>Nombre:</b> {{ $('Normalizar y validar').first().json.Nombre }}</p><p><b>Ciudad:</b> {{ $('Normalizar y validar').first().json.Ciudad }}</p><p><b>Clasificación:</b> {{ $('Parsear JSON de IA').first().json.categoria }}</p><p><b>Prioridad:</b> {{ $('Parsear JSON de IA').first().json.prioridad }}</p><p><b>Resumen:</b> {{ $('Parsear JSON de IA').first().json.resumen }}</p><hr><p><b>Borrador:</b></p><p>{{ $('Parsear JSON de IA').first().json.respuesta_email }}</p><p><a href=\"{{ $('Normalizar y validar').first().json.urlRevision }}\">Abrir vista de revisión</a></p><p>Para aprobar, marcá el campo <b>Aprobado</b>.</p>",
+        "options": {}
+      },
+      "id": "91512e16-98d5-4347-9716-de3425536a4f",
+      "name": "Gmail - Pedir aprobación",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        0
+      ],
+      "webhookId": "4f796e55-338d-498d-bd8a-e0966dfdb253",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ihgMYOopnI8wccoV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {ok:true,id:$('Normalizar y validar').first().json['ID Solicitud'],estado:'Pendiente de aprobación'} }}",
+        "options": {}
+      },
+      "id": "59255950-f759-45bb-93ff-ec0ef686b157",
+      "name": "Responder OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9f8d8497-c031-46ce-899a-d76d6deb16e0",
+              "name": "ID Solicitud",
+              "value": "={{ $json['ID Solicitud'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a28b2832-6a0c-4adf-ad3f-b94c724d1dcd",
+              "name": "Nombre",
+              "value": "={{ $json.Nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "431c1bd2-5b69-4525-a477-a890e5a8714c",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "ef25d6ff-a990-4416-ab46-0a951e821fb5",
+              "name": "Ciudad",
+              "value": "={{ $json.Ciudad }}",
+              "type": "string"
+            },
+            {
+              "id": "e000d477-1368-4c4b-825f-c87b1363560f",
+              "name": "Mensaje",
+              "value": "={{ $json.Mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "3c42d81a-4d0a-42d7-8a11-a8d8f776070a",
+              "name": "Estado",
+              "value": "Falta información",
+              "type": "string"
+            },
+            {
+              "id": "46333ed0-9409-4d16-9051-f6f21cd944eb",
+              "name": "Datos Faltantes",
+              "value": "={{ $json['Datos Faltantes'] }}",
+              "type": "string"
+            },
+            {
+              "id": "1971f594-1082-4a76-a834-ac629925af72",
+              "name": "Fecha Ingreso",
+              "value": "={{ $json['Fecha Ingreso'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e953fca3-976c-4100-9c9c-ba2412676fbb",
+      "name": "Preparar solicitud incompleta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appztDBmpzxtBkelb",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "Solicitudes",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "eea3d5ca-95d7-4331-94df-f742b6de669f",
+      "name": "Airtable - Guardar incompleta",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        320
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "9WSdjgcfDhWJQBb4",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Normalizar y validar').first().json.Email }}",
+        "subject": "Necesitamos algunos datos para tu 4to deseo",
+        "message": "=<p>Hola {{ $('Normalizar y validar').first().json.Nombre || '' }},</p><p>Gracias por comunicarte con 4to Deseo. Para continuar necesitamos completar:</p><p><b>{{ $('Normalizar y validar').first().json['Datos Faltantes'] }}</b></p><p>Respondé este correo con esos datos.</p>",
+        "options": {}
+      },
+      "id": "01e9725e-8125-4814-8430-09aeb9f9a791",
+      "name": "Gmail - Pedir datos faltantes",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        320
+      ],
+      "webhookId": "12dfa9ca-f3c8-4801-a5bb-cac42eda69d0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ihgMYOopnI8wccoV",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {ok:false,id:$('Normalizar y validar').first().json['ID Solicitud'],estado:'Falta información',faltantes:$('Normalizar y validar').first().json['Datos Faltantes']} }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "c60b356e-aacb-4a7c-bd80-1432b98e1ae8",
+      "name": "Responder faltantes",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        320
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook - Nueva solicitud": {
+      "main": [
+        [
+          {
+            "node": "Normalizar y validar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar y validar": {
+      "main": [
+        [
+          {
+            "node": "IF - Datos completos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Datos completos": {
+      "main": [
+        [
+          {
+            "node": "Preparar solicitud completa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar solicitud incompleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar solicitud completa": {
+      "main": [
+        [
+          {
+            "node": "Airtable - Crear solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable - Crear solicitud": {
+      "main": [
+        [
+          {
+            "node": "Airtable - Leer conocimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable - Leer conocimiento": {
+      "main": [
+        [
+          {
+            "node": "Construir contexto RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construir contexto RAG": {
+      "main": [
+        [
+          {
+            "node": "IA - Clasificar y redactar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA - Clasificar y redactar": {
+      "main": [
+        [
+          {
+            "node": "Parsear JSON de IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "IA - Clasificar y redactar",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear JSON de IA": {
+      "main": [
+        [
+          {
+            "node": "Preparar actualización IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar actualización IA": {
+      "main": [
+        [
+          {
+            "node": "Airtable - Guardar análisis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable - Guardar análisis": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Pedir aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - Pedir aprobación": {
+      "main": [
+        [
+          {
+            "node": "Responder OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar solicitud incompleta": {
+      "main": [
+        [
+          {
+            "node": "Airtable - Guardar incompleta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable - Guardar incompleta": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Pedir datos faltantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - Pedir datos faltantes": {
+      "main": [
+        [
+          {
+            "node": "Responder faltantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "IxHrF8JyfVxPejgO",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1937d15a-cc1e-4687-a629-44c91c22a46b",
+  "meta": {
+    "instanceId": "28c39579e94cbf0e0be38d075b99da7605092e5d2fb634f421a607e5f20dc6d9"
+  },
+  "nodeGroups": [],
+  "id": "QnuOd6MEvD4dDVlp",
+  "tags": []
+}
