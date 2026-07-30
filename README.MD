@@ -256,8 +256,8 @@ El proyecto incorpora un Dashboard desarrollado en Airtable para visualizar:
 
 📷 Capturas incluidas:
 
-- screenshots/Dashboard 1.PNG
-- screenshots/Dashboard 2.PNG
+- screenshots/Dashboard_1.PNG
+- screenshots/Dashboard_2.PNG
 
 ---
 
